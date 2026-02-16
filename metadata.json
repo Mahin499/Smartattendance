@@ -1,0 +1,7 @@
+{
+  "name": "Auto-Attendance System",
+  "description": "An automated attendance marking system for schools and colleges using facial recognition. Features include student management, bulk CSV uploads, real-time attendance tracking via webcam, and detailed reporting.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

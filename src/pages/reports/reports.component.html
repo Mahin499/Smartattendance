@@ -1,0 +1,68 @@
+<div class="container mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">Attendance Reports</h1>
+  </div>
+
+  <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+      <div>
+        <label for="date-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date</label>
+        <input type="date" id="date-filter" [(ngModel)]="selectedDate" class="mt-1 block w-full input-style">
+      </div>
+      <div>
+        <label for="period-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Period</label>
+        <select id="period-filter" [(ngModel)]="selectedPeriod" class="mt-1 block w-full input-style">
+          <option value="all">Full Day</option>
+          <option value="1">Period 1</option>
+          <option value="2">Period 2</option>
+          <option value="3">Period 3</option>
+          <option value="4">Period 4</option>
+          <option value="5">Period 5</option>
+          <option value="6">Period 6</option>
+          <option value="7">Period 7</option>
+          <option value="8">Period 8</option>
+        </select>
+      </div>
+      <button (click)="downloadCurrentReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 flex items-center justify-center">
+        <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Attendance Table -->
+  <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-x-auto">
+    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th scope="col" class="px-6 py-3">Student Name</th>
+          <th scope="col" class="px-6 py-3">Class</th>
+          <th scope="col" class="px-6 py-3">Date</th>
+          <th scope="col" class="px-6 py-3">Period</th>
+          <th scope="col" class="px-6 py-3">Entry Time</th>
+          <th scope="col" class="px-6 py-3">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (record of filteredAttendance(); track record.studentId + record.period) {
+          <tr class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">{{ record.studentName }}</th>
+            <td class="px-6 py-4">{{ record.class }}</td>
+            <td class="px-6 py-4">{{ record.date }}</td>
+            <td class="px-6 py-4">{{ record.period }}</td>
+            <td class="px-6 py-4">{{ record.entryTime | date:'shortTime' }}</td>
+            <td class="px-6 py-4">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                {{ record.status }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+            <tr>
+                <td colspan="6" class="px-6 py-10 text-center text-gray-500">No attendance records found for the selected filters.</td>
+            </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

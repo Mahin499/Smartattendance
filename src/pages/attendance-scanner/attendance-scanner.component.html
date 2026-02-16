@@ -1,0 +1,94 @@
+<div class="container mx-auto">
+  <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Scan Attendance</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Camera and Controls -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">Live Camera Feed</h2>
+      
+      <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="classSelect" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Class</label>
+          <select id="classSelect" [(ngModel)]="selectedClass" class="mt-1 block w-full input-style">
+            <option value="" disabled>Select a class</option>
+            @for(c of classes(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="periodInput" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Period</label>
+          <input type="number" id="periodInput" [(ngModel)]="period" min="1" max="10" class="mt-1 block w-full input-style">
+        </div>
+      </div>
+      
+      <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden mb-4">
+        <video #videoElement autoplay playsinline class="w-full h-full object-cover"></video>
+        @if (!cameraActive()) {
+          <div class="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 text-white">
+            <svg class="h-16 w-16 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <p>Camera is off</p>
+          </div>
+        }
+      </div>
+
+      <div class="flex space-x-4">
+        @if (!cameraActive()) {
+          <button (click)="startCamera()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">Start Camera</button>
+        } @else {
+          <button (click)="stopCamera()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">Stop Camera</button>
+        }
+        <button (click)="scanFace()" [disabled]="!cameraActive() || isLoading() || !selectedClass()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50 flex items-center justify-center">
+          @if(isLoading()){
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Analyzing...</span>
+          } @else {
+             <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Scan Face</span>
+          }
+        </button>
+      </div>
+      
+      @if (successMessage()) {
+        <div class="mt-4 p-4 text-sm text-green-700 bg-green-100 rounded-lg dark:bg-green-200 dark:text-green-800" role="alert">
+          <span class="font-medium">Success!</span> {{ successMessage() }}
+        </div>
+      }
+      @if (errorMessage()) {
+        <div class="mt-4 p-4 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-200 dark:text-red-800" role="alert">
+          <span class="font-medium">Error!</span> {{ errorMessage() }}
+        </div>
+      }
+    </div>
+
+    <!-- Attendance List -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">Attendance for Period {{period()}} on {{ today }}</h2>
+      <div class="h-96 overflow-y-auto">
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for(record of attendanceForPeriod(); track record.studentId; let i = $index) {
+            <li class="p-3 flex justify-between items-center attendance-item">
+              <div>
+                <p class="font-medium text-gray-900 dark:text-white">{{ record.studentName }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ record.class }}</p>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-500 dark:text-gray-400">{{ record.entryTime | date:'shortTime' }}</span>
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                  Present
+                </span>
+              </div>
+            </li>
+          } @empty {
+            <div class="text-center py-10 text-gray-500 dark:text-gray-400">
+              <p>No attendance marked for this period yet.</p>
+            </div>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,118 @@
+<div class="container mx-auto">
+  <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">User Profile</h1>
+
+  <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md max-w-2xl mx-auto">
+    <div class="flex flex-col items-center md:flex-row md:items-start md:space-x-8 mb-6">
+      <img class="h-32 w-32 rounded-full object-cover mb-4 md:mb-0 shadow-lg border-4 border-indigo-100 dark:border-gray-700" [src]="user()?.photoUrl || 'https://picsum.photos/200/200'" alt="User Avatar">
+      <div class="text-center md:text-left flex-1">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ user()?.name }}</h2>
+        <p class="text-md text-gray-500 dark:text-gray-400">{{ user()?.email }}</p>
+        <span class="mt-2 inline-block px-3 py-1 text-sm font-semibold rounded-full"
+          [class.bg-blue-100]="user()?.role === 'faculty'"
+          [class.text-blue-800]="user()?.role === 'faculty'"
+          [class.bg-purple-100]="user()?.role === 'principal'"
+          [class.text-purple-800]="user()?.role === 'principal'">
+          {{ user()?.role | titlecase }}
+        </span>
+        @if(user()?.role === 'principal' && user()?.instituteName) {
+            <p class="mt-2 text-indigo-600 dark:text-indigo-400 font-semibold">{{ user()?.instituteName }}</p>
+        }
+      </div>
+      <button (click)="toggleEdit()" class="mt-4 md:mt-0 text-indigo-600 hover:text-indigo-800 font-medium">
+        {{ isEditing() ? 'Cancel' : 'Edit Profile' }}
+      </button>
+    </div>
+
+    @if (updateMessage()) {
+        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg">
+            {{ updateMessage() }}
+        </div>
+    }
+
+    <!-- Edit Form -->
+    @if (isEditing()) {
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div class="grid grid-cols-1 gap-4 mb-4">
+                <!-- Photo Upload -->
+                <div>
+                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Profile Photo</label>
+                   <div class="flex items-center space-x-4">
+                      @if(photoPreview()){
+                        <img [src]="photoPreview()" alt="Preview" class="h-12 w-12 rounded-full object-cover">
+                      }
+                      <input type="file" (change)="onPhotoSelected($event)" accept="image/*" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                   </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
+                    <input type="text" formControlName="name" class="mt-1 block w-full input-style">
+                </div>
+
+                @if(user()?.role === 'principal') {
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Institute Name</label>
+                        <input type="text" formControlName="instituteName" class="mt-1 block w-full input-style">
+                    </div>
+                }
+
+                @if(user()?.role === 'faculty') {
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Department</label>
+                        <input type="text" formControlName="department" class="mt-1 block w-full input-style">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Subject</label>
+                        <input type="text" formControlName="subject" class="mt-1 block w-full input-style">
+                    </div>
+                }
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" [disabled]="profileForm.invalid" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    } @else {
+        <!-- Display Details -->
+        <div class="mt-4 border-t border-gray-200 dark:border-gray-700 pt-6">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+            @if(user()?.role === 'faculty') {
+                <div class="sm:col-span-1">
+                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Department</dt>
+                  <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ user()?.department || 'N/A' }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Subject</dt>
+                  <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ user()?.subject || 'N/A' }}</dd>
+                </div>
+            }
+            @if(user()?.role === 'principal') {
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Admin Code</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono bg-gray-100 dark:bg-gray-700 p-2 rounded inline-block">
+                        {{ user()?.adminCode }}
+                    </dd>
+                    <p class="text-xs text-gray-500 mt-1">Share this code with faculty to let them register.</p>
+                </div>
+            }
+          </dl>
+        </div>
+    }
+
+    @if (user()?.role === 'faculty' && !isEditing()) {
+      <div class="mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white">Admin Link</h3>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          Link your faculty account to a Principal/Admin account for oversight and management.
+        </p>
+        <button (click)="linkToAdmin()" [disabled]="linkStatus()" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50">
+          Link to Admin
+        </button>
+        @if (linkStatus()) {
+          <p class="mt-2 text-sm text-green-600">{{ linkStatus() }}</p>
+        }
+      </div>
+    }
+  </div>
+</div>

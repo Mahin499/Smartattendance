@@ -1,0 +1,101 @@
+<div class="container mx-auto">
+  <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">Faculty Management</h1>
+    <button (click)="showAddForm.set(!showAddForm())" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+      {{ showAddForm() ? 'Cancel' : 'Add New Faculty' }}
+    </button>
+  </div>
+
+  <!-- Admin Code Display -->
+  <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg shadow-lg p-6 mb-8 text-white flex flex-col md:flex-row items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold mb-2">Invite Faculty</h2>
+      <p class="text-indigo-100 mb-4 md:mb-0">Share this code with faculty members to let them register and link to your administration.</p>
+    </div>
+    <div class="bg-white text-indigo-800 px-6 py-3 rounded-lg font-mono text-2xl font-bold tracking-wider shadow-inner border-2 border-indigo-200">
+      {{ authService.currentUser()?.adminCode || 'NO-CODE' }}
+    </div>
+  </div>
+
+  @if(successMessage()) {
+    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4" role="alert">
+        <p>{{ successMessage() }}</p>
+    </div>
+  }
+
+  <!-- Add Faculty Form -->
+  @if (showAddForm()) {
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-8 transition-all duration-500">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">Create New Faculty Account</h2>
+      <form [formGroup]="facultyForm" (ngSubmit)="addFaculty()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
+            <input type="text" id="name" formControlName="name" class="mt-1 block w-full input-style">
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address</label>
+            <input type="email" id="email" formControlName="email" class="mt-1 block w-full input-style">
+          </div>
+          <div>
+            <label for="department" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Department</label>
+            <input type="text" id="department" formControlName="department" class="mt-1 block w-full input-style">
+          </div>
+          <div>
+            <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Subject</label>
+            <input type="text" id="subject" formControlName="subject" class="mt-1 block w-full input-style">
+          </div>
+        </div>
+        @if (errorMessage()) { <p class="text-red-600 mt-4">{{ errorMessage() }}</p> }
+        <div class="mt-6 text-right">
+          <button type="submit" [disabled]="facultyForm.invalid" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50">Create Account</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Faculty List -->
+  <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-x-auto">
+    <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200 p-4">Monitored Faculty</h3>
+    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th scope="col" class="px-6 py-3">Name</th>
+          <th scope="col" class="px-6 py-3">Email</th>
+          <th scope="col" class="px-6 py-3">Department</th>
+          <th scope="col" class="px-6 py-3">Subject</th>
+          <th scope="col" class="px-6 py-3">Last Login</th>
+          <th scope="col" class="px-6 py-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (faculty of managedFaculty(); track faculty.id) {
+          <tr class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+              {{ faculty.name }}
+            </th>
+            <td class="px-6 py-4">{{ faculty.email }}</td>
+            <td class="px-6 py-4">{{ faculty.department }}</td>
+            <td class="px-6 py-4">{{ faculty.subject }}</td>
+            <td class="px-6 py-4">
+              @if(faculty.lastLogin) {
+                {{ faculty.lastLogin | date:'short' }}
+              } @else {
+                <span class="text-gray-400">Never</span>
+              }
+            </td>
+            <td class="px-6 py-4">
+                <button (click)="deleteFaculty(faculty.id)" class="text-red-600 hover:text-red-900 dark:hover:text-red-400 font-medium">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+            <tr>
+                <td colspan="6" class="px-6 py-10 text-center text-gray-500">
+                    You have not created any faculty accounts yet.
+                </td>
+            </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
